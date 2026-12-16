@@ -16,6 +16,14 @@ GatewaysCacheDataBase::GatewaysCacheDataBase(GatewayIdType gateway_id, const AmA
     : id(gateway_id)
 {
     // sip settings
+    const auto &relay_181_mode_id_arg = r["relay_181_mode_id"];
+    if (relay_181_mode_id_arg.isNumber())
+        sip_settings.relay_181_mode_id = relay_181_mode_id_arg.asNumber<SipSettings::Relay181ModeId>();
+
+    const auto &send_181_on_redirect_arg = r["send_181_on_redirect"];
+    if (isArgBool(send_181_on_redirect_arg))
+        sip_settings.send_181_on_redirect = send_181_on_redirect_arg.asBool();
+
     const auto &allowed_methods_arg = r["allowed_methods"];
     if (isArgArray(allowed_methods_arg)) {
         for (auto i = 0u; i < allowed_methods_arg.size(); i++) {
@@ -47,6 +55,9 @@ GatewaysCacheDataBase::GatewaysCacheDataBase(GatewayIdType gateway_id, const AmA
 void GatewaysCacheDataBase::GatewaysCacheDataBase::serialize_base(AmArg &ret) const
 {
     auto &sip = ret["sip"];
+
+    sip["relay_181_mode_id"]    = SipSettings::relay_181_mode2str(sip_settings.relay_181_mode_id);
+    sip["send_181_on_redirect"] = sip_settings.send_181_on_redirect;
     append_amrg_with_vector(sip_settings.allowed_methods.begin(), sip_settings.allowed_methods.end(),
                             sip["allowed_methods"]);
     append_amrg_with_vector(sip_settings.supported_tags.begin(), sip_settings.supported_tags.end(),
@@ -115,6 +126,17 @@ GatewayDataBleg::GatewayDataBleg(GatewayIdType gateway_id, const AmArg &r)
         }
     }
 
+    // 3xx redirects
+    const auto &redirect_mode_id_arg = r["redirect_mode_id"];
+    if (redirect_mode_id_arg.isNumber())
+        redirect_settings.mode_id = redirect_mode_id_arg.asNumber<RedirectSettings::ModeId>();
+
+    const auto &redirect_diversion_reason_arg = r["redirect_diversion_reason"];
+    if (isArgCStr(redirect_diversion_reason_arg) && *redirect_diversion_reason_arg.asCStr())
+        redirect_settings.diversion_reason = redirect_diversion_reason_arg.asCStr();
+
+    redirect_settings.tel_uri_host = tel_redirect_data.transfer_tel_uri_host;
+
     // throttling
     auto &throttling_codes = r["throttling_codes"];
     if (!isArgArray(throttling_codes))
@@ -176,6 +198,10 @@ GatewayDataBleg::GatewayDataBleg::operator AmArg() const
     transfer["tel_uri_host"] = tel_redirect_data.transfer_tel_uri_host;
     append_amrg_with_vector(tel_redirect_data.transfer_append_headers_req.begin(),
                             tel_redirect_data.transfer_append_headers_req.end(), transfer["append_headers_req"]);
+
+    auto &redirect               = a["redirect"];
+    redirect["mode"]             = RedirectSettings::mode2str(redirect_settings.mode_id);
+    redirect["diversion_reason"] = redirect_settings.diversion_reason;
 
     // throttling
     auto &throttling = a["throttling"];
@@ -316,4 +342,16 @@ GatewaysCacheBLeg::get_redirect_data(GatewayDataBleg::GatewayIdType gateway_id)
         return std::nullopt;
 
     return gw_it->second.tel_redirect_data;
+}
+
+std::optional<GatewayDataBleg::RedirectSettings>
+GatewaysCacheBLeg::get_redirect_settings(GatewayDataBleg::GatewayIdType gateway_id)
+{
+    AmLock lock(mutex);
+
+    auto gw_it = gateways.find(gateway_id);
+    if (gw_it == gateways.end())
+        return std::nullopt;
+
+    return gw_it->second.redirect_settings;
 }

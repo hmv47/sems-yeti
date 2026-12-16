@@ -140,6 +140,12 @@ class SBCCallLeg : public CallLeg, public CredentialHolder {
     bool chooseNextProfile();
     bool connectCalleeRequest(const AmSipRequest &orig_req);
 
+    void process_181(AmSipReply &reply, bool &keep_181);
+
+    std::optional<GatewayDataBleg::RedirectSettings> redirectSettings(const AmSipReply &reply);
+    bool                                             rejectRedirect(AmSipReply &reply);
+    bool                                             followRedirect(const AmSipReply &reply);
+
     void onPostgresResponse(PGResponse &e);
     void onPostgresResponseError(PGResponseError &e);
     void onPostgresTimeout(PGTimeout &e);
