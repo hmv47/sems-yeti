@@ -30,6 +30,7 @@
 #include "HeaderFilter.h"
 #include "ampi/UACAuthAPI.h"
 #include "ParamReplacer.h"
+#include "CallForwarding.h"
 #include "atomic_types.h"
 #include "sip/msg_logger.h"
 #include "ampi/RadiusClientAPI.h"
@@ -281,7 +282,10 @@ struct SBCCallProfile
   int fake_ringing_timeout;
 
   unsigned int bleg_max_30x_redirects;
+  unsigned int redirect_depth = 0; // >0: profile created by SBCCallLeg::followRedirect() for the n-th redirect
   unsigned int bleg_max_transfers;
+
+  CallForwarding::Settings call_forwarding; // 181 relay, redirect with Diversion
 
   bool auth_required;
 

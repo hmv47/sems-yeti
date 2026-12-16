@@ -367,6 +367,8 @@ bool SqlCallProfile::readFromTuple(const AmArg &t, const string& local_tag, cons
     bleg_max_30x_redirects = DbAmArg_hash_get_int(t,"bleg_max_30x_redirects",0);
     bleg_max_transfers = DbAmArg_hash_get_int(t,"bleg_max_transfers",0);
 
+    CallForwarding::read_settings(t, call_forwarding);
+
     auth_required = DbAmArg_hash_get_bool(t, "aleg_auth_required", false);
 
     registered_aor_id = DbAmArg_hash_get_int(t,"registered_aor_id",0);
@@ -993,6 +995,7 @@ void SqlCallProfile::info(AmArg &s)
     s["resource_handler"] = resource_handler;
     s["append_headers"] = append_headers;
     s["outbound_interface"] = outbound_interface;
+    CallForwarding::settings_info(call_forwarding, s["call_forwarding"]);
     for(const auto &f: dyn_fields)
         s[f.first] = f.second;
 }
