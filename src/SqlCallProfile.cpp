@@ -341,6 +341,7 @@ bool SqlCallProfile::readFromTuple(const AmArg &t, const string &local_tag, cons
 
     suppress_early_media      = DbAmArg_hash_get_bool(t, "suppress_early_media", false);
     force_one_way_early_media = DbAmArg_hash_get_bool(t, "force_one_way_early_media", false);
+    aleg_send_181             = DbAmArg_hash_get_bool(t, "aleg_send_181", false);
     fake_ringing_timeout      = DbAmArg_hash_get_int(t, "fake_180_timer", 0);
 
     aleg_rel100_mode_id = DbAmArg_hash_get_int(t, "aleg_rel100_mode_id", -1);
@@ -592,6 +593,7 @@ void SqlCallProfile::infoPrint([[maybe_unused]] const DynFieldsT &df)
 
         DBG("disable_early_media: '%s'", suppress_early_media ? "yes" : "no");
         DBG("force_one_way_early_media '%s'", force_one_way_early_media ? "yes" : "no");
+        DBG("aleg_send_181 '%s'", aleg_send_181 ? "yes" : "no");
 
         DBG("aleg_rel100_mode_id: %d", aleg_radius_acc_profile_id);
         DBG("bleg_rel100_mode_id: %d", bleg_radius_acc_profile_id);
