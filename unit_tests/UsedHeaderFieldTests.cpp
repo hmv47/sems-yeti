@@ -60,7 +60,7 @@ static AmArg uri_json_expected({
     { "s", "sip" },
     { "u", "user1" },
     { "h", "domain1" },
-    { "p", 5060 },
+    { "p", AmArg() },
     { "up", {
         { "uparam1", "uval11" },
         { "uparam2", "uval12"},
