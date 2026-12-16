@@ -708,6 +708,8 @@ bool SBCCallLeg::connectCalleeRequest(const AmSipRequest &orig_req)
 
     inplaceHeaderPatternFilter(invite_req.hdrs, call_profile.headerfilter_a2b);
 
+    addHistoryInfo(invite_req.hdrs);
+
     if (call_profile.append_headers.size() > 2) {
         string append_headers = call_profile.append_headers;
         assertEndCRLF(append_headers);
@@ -3126,6 +3128,8 @@ void SBCCallLeg::onRoutingReady()
 
     inplaceHeaderPatternFilter(modified_req.hdrs, call_profile.headerfilter_a2b);
 
+    addHistoryInfo(modified_req.hdrs);
+
     if (call_profile.append_headers.size() > 2) {
         string append_headers = call_profile.append_headers;
         assertEndCRLF(append_headers);
@@ -3631,6 +3635,15 @@ bool SBCCallLeg::rejectRedirect(AmSipReply &reply)
     reply.code   = 403;
     reply.reason = SIP_REPLY_REDIRECT_NOT_ALLOWED;
     return true;
+}
+
+/* History-Info from the Diversion headers of the B leg INVITE, as the
+ * termination gateway wants it (call profile evaluated, ruri set) */
+void SBCCallLeg::addHistoryInfo(string &req_hdrs)
+{
+    auto mode_id = yeti.gateways_cache_bleg.get_history_info_send_mode(call_profile.legb_gw_cache_id);
+    if (CallForwarding::apply_history_info(mode_id, call_profile.append_headers_req, req_hdrs, ruri))
+        DBG("History-Info: %s", getHeader(call_profile.append_headers_req, SIP_HDR_HISTORY_INFO).c_str());
 }
 
 bool SBCCallLeg::followRedirect(const AmSipReply &reply)

@@ -224,6 +224,9 @@ struct GatewayDataBleg : public GatewaysCacheDataBase {
         }
     } redirect_settings;
 
+    // History-Info towards this gateway (CallForwarding::HistoryInfoSendModeId)
+    int history_info_send_mode_id = CallForwarding::HISTORY_INFO_NO_SEND;
+
     // throttling
     bool          throttling_enabled;
     int           throttling_minimum_calls;
@@ -273,6 +276,7 @@ class GatewaysCacheBLeg : public GatewaysCacheBase<GatewayDataBleg> {
 
     std::optional<GatewayDataBleg::TelRedirectData>  get_redirect_data(GatewayDataBleg::GatewayIdType gateway_id);
     std::optional<GatewayDataBleg::RedirectSettings> get_redirect_settings(GatewayDataBleg::GatewayIdType gateway_id);
+    int get_history_info_send_mode(GatewayDataBleg::GatewayIdType gateway_id);
 
     void update_reply_stats(GatewayDataBleg::GatewayIdType gateway_id, const AmSipReply &reply);
     bool should_skip(GatewayDataBleg::GatewayIdType gateway_id, int now);

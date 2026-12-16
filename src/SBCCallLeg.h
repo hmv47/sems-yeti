@@ -145,6 +145,7 @@ class SBCCallLeg : public CallLeg, public CredentialHolder {
     std::optional<GatewayDataBleg::RedirectSettings> redirectSettings(const AmSipReply &reply);
     bool                                             rejectRedirect(AmSipReply &reply);
     bool                                             followRedirect(const AmSipReply &reply);
+    void                                             addHistoryInfo(string &req_hdrs);
 
     void onPostgresResponse(PGResponse &e);
     void onPostgresResponseError(PGResponseError &e);
